@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react';
+
+const FloatingHearts = () => {
+  const [hearts, setHearts] = useState([]);
+
+  useEffect(() => {
+    const createHeart = () => ({
+      id: Date.now() + Math.random(),
+      left: Math.random() * 100,
+      size: 15 + Math.random() * 25,
+      duration: 5 + Math.random() * 5,
+      delay: Math.random() * 3,
+    });
+
+    const initialHearts = Array.from({ length: 15 }, createHeart);
+    setHearts(initialHearts);
+
+    const interval = setInterval(() => {
+      setHearts((prev) => {
+        const filtered = prev.filter((h) => Date.now() - h.id < 10000);
+        return [...filtered, createHeart()];
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-40">
+      {hearts.map((heart) => (
+        <div
+          key={heart.id}
+          className="absolute bottom-0"
+          style={{
+            left: `${heart.left}%`,
+            animation: `float ${heart.duration}s ease-in-out infinite`,
+            animationDelay: `${heart.delay}s`,
+          }}
+        >
+          <svg
+            width={heart.size}
+            height={heart.size}
+            viewBox="0 0 24 24"
+            fill="#E11D48"
+            opacity="0.6"
+          >
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default FloatingHearts;
